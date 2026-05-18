@@ -1,0 +1,242 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* SecureLandX Design System - Government-Tech Dark Theme */
+
+@layer base {
+  :root {
+    /* Slight alpha so global photo shows through "bg-background" */
+    --background: 222 47% 3% / 0.82;
+    --foreground: 210 40% 98%;
+
+    --card: 220 30% 8%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 220 30% 6%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 142 71% 45%;
+    --primary-foreground: 222 47% 3%;
+
+    --secondary: 220 25% 12%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 220 20% 15%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 142 71% 45%;
+    --accent-foreground: 222 47% 3%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 220 20% 18%;
+    --input: 220 20% 18%;
+    --ring: 142 71% 45%;
+
+    --radius: 0.5rem;
+
+    /* Custom SecureLandX tokens */
+    --surface-elevated: 220 30% 10%;
+    --surface-overlay: 220 30% 5%;
+    --success: 142 71% 45%;
+    --success-foreground: 222 47% 3%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 222 47% 3%;
+    --info: 199 89% 48%;
+    --info-foreground: 222 47% 3%;
+
+    --sidebar-background: 222 47% 4%;
+    --sidebar-foreground: 215 20% 75%;
+    --sidebar-primary: 142 71% 45%;
+    --sidebar-primary-foreground: 222 47% 3%;
+    --sidebar-accent: 220 25% 12%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 220 20% 15%;
+    --sidebar-ring: 142 71% 45%;
+  }
+
+  .dark {
+    --background: 222 47% 3% / 0.82;
+    --foreground: 210 40% 98%;
+    --card: 220 30% 8%;
+    --card-foreground: 210 40% 98%;
+    --popover: 220 30% 6%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 142 71% 45%;
+    --primary-foreground: 222 47% 3%;
+    --secondary: 220 25% 12%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 220 20% 15%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 142 71% 45%;
+    --accent-foreground: 222 47% 3%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 220 20% 18%;
+    --input: 220 20% 18%;
+    --ring: 142 71% 45%;
+  }
+}
+
+@layer base {
+  html {
+    font-family: 'Poppins', system-ui, sans-serif;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  @keyframes slx-bg-pan {
+    0% { background-position: 12% 10%, 88% 0%, 0% 0%, 50% 50%; }
+    50% { background-position: 18% 18%, 82% 10%, 0% 0%, 52% 48%; }
+    100% { background-position: 12% 10%, 88% 0%, 0% 0%, 50% 50%; }
+  }
+
+  @keyframes slx-orb-float-1 {
+    0% { transform: translate3d(-6px, 0px, 0) scale(1); }
+    50% { transform: translate3d(10px, 14px, 0) scale(1.06); }
+    100% { transform: translate3d(-6px, 0px, 0) scale(1); }
+  }
+
+  @keyframes slx-orb-float-2 {
+    0% { transform: translate3d(8px, -4px, 0) scale(1); }
+    50% { transform: translate3d(-12px, 10px, 0) scale(1.05); }
+    100% { transform: translate3d(8px, -4px, 0) scale(1); }
+  }
+
+  @keyframes slx-grid-shimmer {
+    0% { transform: translate3d(-8%, -8%, 0); opacity: 0.0; }
+    25% { opacity: 0.20; }
+    50% { transform: translate3d(8%, 8%, 0); opacity: 0.06; }
+    100% { transform: translate3d(16%, 16%, 0); opacity: 0.0; }
+  }
+
+  @keyframes slx-page-in {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Poppins', system-ui, sans-serif;
+    /* Government portal style: photo + readable overlays */
+    background-image:
+      radial-gradient(900px 600px at 12% 10%, hsl(var(--primary) / 0.18), transparent 60%),
+      radial-gradient(900px 600px at 88% 0%, hsl(199 89% 48% / 0.14), transparent 60%),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.55)),
+      url("https://images.unsplash.com/photo-1521791055366-0d553872125f?auto=format&fit=crop&w=2400&q=70");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    animation: slx-bg-pan 14s ease-in-out infinite;
+  }
+
+  /* Subtle animated government-style overlays (whole site) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.9;
+    background:
+      radial-gradient(500px 380px at 18% 22%, hsl(var(--primary) / 0.22), transparent 60%),
+      radial-gradient(520px 420px at 84% 18%, hsl(199 89% 48% / 0.18), transparent 62%),
+      radial-gradient(420px 320px at 78% 78%, hsl(38 92% 50% / 0.08), transparent 60%);
+    filter: blur(2px);
+    mix-blend-mode: screen;
+    animation: slx-orb-float-1 10s ease-in-out infinite;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.10) 1px, transparent 1px);
+    background-size: 26px 26px;
+    opacity: 0.06;
+    animation: slx-grid-shimmer 9s linear infinite, slx-orb-float-2 13s ease-in-out infinite;
+  }
+
+  /* Ensure app content sits above background overlays */
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Smooth entrance for each page load */
+  main {
+    animation: slx-page-in 450ms ease-out both;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-sm border border-border/50 rounded-lg;
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease;
+  }
+
+  .glass-card:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: hsl(var(--primary) / 0.35);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 18px hsl(var(--primary) / 0.12);
+  }
+
+  .status-badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .status-pending {
+    @apply bg-warning/20 text-warning;
+  }
+
+  .status-approved {
+    @apply bg-primary/20 text-primary;
+  }
+
+  .status-rejected {
+    @apply bg-destructive/20 text-destructive;
+  }
+
+  .status-processing {
+    @apply bg-info/20 text-info;
+  }
+
+  .terminal-text {
+    font-family: 'Poppins', system-ui, sans-serif;
+    @apply text-sm;
+  }
+
+  .glow-effect {
+    @apply transition-all duration-300;
+  }
+
+  .glow-effect:hover {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
+  }
+
+  .stat-card {
+    @apply bg-card border border-border rounded-xl p-6 transition-all duration-200 hover:border-primary/50;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-3 px-4 py-3 text-muted-foreground rounded-lg transition-all duration-200 hover:bg-secondary hover:text-foreground;
+  }
+
+  .nav-link.active {
+    @apply bg-transparent text-primary border border-primary/45 shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.2)];
+  }
+}
