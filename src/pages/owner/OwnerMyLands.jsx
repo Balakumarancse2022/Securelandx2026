@@ -251,8 +251,7 @@ export default function MyLands() {
                     <div className="rounded-xl border border-gray-800 bg-gray-900/50 p-4">
                       <div className="text-xs text-gray-500">How to verify</div>
                       <div className="text-sm text-gray-200 mt-1 leading-relaxed">
-                        Buyer portal / QR Verify page‑la scan pannina, indha land record details automatic‑aa show aagum.
-                      </div>
+                       When the QR code is scanned on the Buyer Portal / QR Verify page, the corresponding land record details are automatically displayed.</div>
                     </div>
 
                     <Button

@@ -22,6 +22,11 @@ from PIL import ImageDraw, ImageFont
 from flask import Flask, request, jsonify, send_from_directory, Response
 from flask_cors import CORS
 
+import mimetypes
+
+mimetypes.add_type('application/javascript', '.js')
+mimetypes.add_type('text/css', '.css')
+
 # Windows consoles often default to cp1252; emoji/log prints then raise UnicodeEncodeError and break API handlers.
 if hasattr(sys.stdout, "reconfigure"):
     try:
