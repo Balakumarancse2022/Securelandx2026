@@ -16,7 +16,6 @@ import secrets
 import urllib.error
 import urllib.request
 import pandas as pd
-import pytesseract
 from PIL import Image
 from PIL import ImageDraw, ImageFont
 from flask import Flask, request, jsonify, send_from_directory, Response
@@ -35,19 +34,7 @@ if hasattr(sys.stdout, "reconfigure"):
     except Exception:
         pass
 
-# ================= CONFIG =================
-
-_tess = os.environ.get("TESSERACT_CMD", "").strip()
-if not _tess and os.name == "nt":
-    # Priority paths for Windows
-    local_tess = os.path.join(os.path.dirname(os.path.dirname(__file__)), "tesseract.exe")
-    if os.path.exists(local_tess):
-        _tess = local_tess
-    else:
-        _tess = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-
-if _tess and os.path.isfile(_tess):
-    pytesseract.pytesseract.tesseract_cmd = _tess
+# Mistral API configuration is handled within the extract_text_from_image function.
 
 
 def sanitize_for_json(obj, _depth=0, _max_depth=80):
@@ -1508,14 +1495,47 @@ def uploaded_file(filename):
 # ================= OCR FUNCTION =================
 
 def extract_text_from_image(image_path):
+    import base64
+    import requests
+    import io
 
-    img = Image.open(image_path).convert("RGB")
+    if isinstance(image_path, str):
+        with open(image_path, "rb") as f:
+            image_bytes = f.read()
+    else:
+        image_bytes = image_path.read()
+        image_path.seek(0)
+
+    encoded_string = base64.b64encode(image_bytes).decode('utf-8')
+    
+    api_key = os.environ.get("MISTRAL_API_KEY", "8ghZ4fxnFcGA80jTA5YnqHG37GWwivZt")
+    
+    url = "https://api.mistral.ai/v1/ocr"
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json"
+    }
+    data = {
+        "model": "mistral-ocr-latest",
+        "document": {
+            "type": "image_url",
+            "image_url": f"data:image/jpeg;base64,{encoded_string}"
+        }
+    }
     
     try:
-        text = pytesseract.image_to_string(img, config="--oem 3 --psm 4", timeout=4)
-    except RuntimeError as timeout_err:
-        print("Tesseract timeout exceeded:", str(timeout_err))
-        raise Exception("OCR Timeout Exceeded")
+        response = requests.post(url, headers=headers, json=data, timeout=30)
+        response.raise_for_status()
+        result = response.json()
+        
+        text = ""
+        for page in result.get("pages", []):
+            text += page.get("markdown", "") + "\n"
+    except Exception as e:
+        print("Mistral API error:", str(e))
+        if hasattr(e, 'response') and getattr(e, 'response') is not None:
+            print("Response content:", e.response.text)
+        raise Exception("OCR failed")
 
     print("\n========== OCR RAW TEXT ==========")
     print(text)
@@ -1609,7 +1629,8 @@ def extract_fields(text):
     # landArea defaults to extracted text to preserve units like "Acres"
 
     if data["marketValue"]:
-        mv = re.findall(r"\d+", data["marketValue"])
+        clean_mv = data["marketValue"].replace(",", "")
+        mv = re.findall(r"\d+", clean_mv)
         if mv:
             data["marketValue"] = mv[0]
 
