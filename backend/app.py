@@ -241,8 +241,14 @@ def _store_file_ipfs(path: str) -> dict:
             pass
     return out
 
-app = Flask(__name__)
+# To serve built React files in production without breaking local development
+dist_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "dist"))
+if os.path.exists(dist_dir):
+    app = Flask(__name__, static_folder=dist_dir, static_url_path="")
+else:
+    app = Flask(__name__)
 CORS(app)
+
 
 # Default Blockchain Explorer node + chain tables (SQLite); safe to import at startup.
 try:
@@ -1483,7 +1489,27 @@ def verify_land_qr_ledger():
 
 @app.route("/")
 def home():
+    if app.static_folder and os.path.exists(os.path.join(app.static_folder, "index.html")):
+        return send_from_directory(app.static_folder, "index.html")
     return "🔥 SecureLandX Backend Running Successfully 🔥"
+
+
+@app.errorhandler(404)
+def not_found(e):
+    # Check if the request is for an API or non-GET
+    if request.method != "GET":
+        return jsonify({"status": "error", "message": "Not Found"}), 404
+        
+    # If the request expects JSON, or doesn't accept HTML, return JSON 404
+    accept = request.headers.get("Accept", "")
+    if "text/html" not in accept:
+        return jsonify({"status": "error", "message": "Not Found"}), 404
+
+    if app.static_folder and os.path.exists(os.path.join(app.static_folder, "index.html")):
+        return send_from_directory(app.static_folder, "index.html")
+    
+    return jsonify({"status": "error", "message": "Not Found"}), 404
+
 
 
 @app.route("/uploads/<path:filename>", methods=["GET"])
@@ -6703,7 +6729,8 @@ def api_blockchain_admin_reject():
 # ================= MAIN =================
 
 if __name__ == "__main__":
-
-    print("\nSecureLandX Backend Started on Port 5000\n")
-
-    app.run(debug=True, port=5000)
+    port_env = os.environ.get("PORT")
+    port = int(port_env) if port_env else 5000
+    debug_mode = (port_env is None) or (os.environ.get("FLASK_DEBUG", "false").lower() in ("true", "1", "yes"))
+    print(f"\nSecureLandX Backend Started on Port {port} (Debug: {debug_mode})\n")
+    app.run(debug=debug_mode, host="0.0.0.0", port=port)
