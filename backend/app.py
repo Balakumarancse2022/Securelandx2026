@@ -5250,13 +5250,44 @@ def login():
 
     if not user.empty:
         user_data = user.iloc[0].to_dict()
+        survey_no = user_data.get("surveyNo", "")
+        
+        # Look up missing fields from land_records.csv if they are empty
+        owner_name = user_data.get("ownerName", "")
+        land_area = user_data.get("landArea", "")
+        land_type = user_data.get("landType", "")
+        
+        # Clean values function
+        def is_empty(val):
+            return val is None or (isinstance(val, float) and math.isnan(val)) or str(val).strip() == "" or str(val).strip().lower() == "nan"
+
+        if is_empty(owner_name) or is_empty(land_area) or is_empty(land_type):
+            lr = get_land_record_by_survey(survey_no)
+            if lr:
+                if is_empty(owner_name):
+                    owner_name = lr.get("Owner Name", "")
+                if is_empty(land_area):
+                    land_area = lr.get("Land Area (Acres)", "")
+                if is_empty(land_type):
+                    land_type = lr.get("Land Type", "")
+                    
+        # Final fallback to clean defaults
+        if is_empty(owner_name): owner_name = "Owner"
+        if is_empty(survey_no): survey_no = ""
+        if is_empty(land_area): land_area = ""
+        if is_empty(land_type): land_type = ""
+
+        # Make sure "Acres" is appended if not present
+        if land_area and "Ac" not in str(land_area):
+            land_area = f"{land_area} Acres"
+
         return jsonify({
             "status": "success",
             "message": "Login Successful",
-            "ownerName": user_data.get("ownerName", "Balakumaran M"),
-            "surveyNo": user_data.get("surveyNo", "TN-337/1"),
-            "landArea": user_data.get("landArea", "2.5 Acres"),
-            "landType": user_data.get("landType", "Agricultural")
+            "ownerName": owner_name,
+            "surveyNo": survey_no,
+            "landArea": land_area,
+            "landType": land_type
         })
 
     return jsonify({

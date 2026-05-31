@@ -220,10 +220,10 @@ if (isRegistering) {
 
     if (res.data.status === "success") {
       if (res.data.token) localStorage.setItem("token", res.data.token);
-      localStorage.setItem("ownerName", res.data.ownerName || "Balakumaran M");
+      localStorage.setItem("ownerName", res.data.ownerName || "Owner");
       localStorage.setItem("ownerSurvey", res.data.surveyNo || formData.surveyNo);
-      localStorage.setItem("ownerArea", res.data.landArea || "2.5 Acres");
-      localStorage.setItem("ownerType", res.data.landType || "Agricultural");
+      localStorage.setItem("ownerArea", res.data.landArea || "");
+      localStorage.setItem("ownerType", res.data.landType || "");
       
       navigate("/owner/dashboard");
     } else {
