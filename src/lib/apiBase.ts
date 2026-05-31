@@ -16,7 +16,13 @@ export function getApiBase(): string {
   }
   if (typeof window !== "undefined" && window.location?.hostname) {
     const proto = window.location.protocol === "https:" ? "https" : "http";
-    return `${proto}://${window.location.hostname}:5000`;
+    // If running locally, continue using port 5000
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      return `${proto}://${window.location.hostname}:5000`;
+    }
+    // On hosted production (Render, Railway, etc.), use the same domain/port
+    return `${proto}://${window.location.hostname}`;
   }
   return "http://127.0.0.1:5000";
 }
+
